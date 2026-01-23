@@ -6,7 +6,11 @@
 #include "Camera/CameraComponent.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
+#include "DrawDebugHelpers.h"
 #include "JPCharacter.h"
+
+#include "GameFramework/CharacterMovementComponent.h"
+#include "Kismet/KismetMathLibrary.h"
 
 // Sets default values
 AJPCharacter::AJPCharacter()
@@ -15,10 +19,14 @@ AJPCharacter::AJPCharacter()
 	PrimaryActorTick.bCanEverTick = true;
 
 	SpringArmComp = CreateDefaultSubobject<USpringArmComponent>("SpringArmComp");
+	SpringArmComp->bUsePawnControlRotation = true;
 	SpringArmComp->SetupAttachment(RootComponent);
 
 	CameraComp = CreateDefaultSubobject<UCameraComponent>("CameraComp");
 	CameraComp->SetupAttachment(SpringArmComp);
+
+	GetCharacterMovement()->bOrientRotationToMovement = true;
+	bUseControllerRotationYaw = false;
 
 }
 
@@ -31,8 +39,15 @@ void AJPCharacter::BeginPlay()
 
 void AJPCharacter::MoveForward(const FInputActionInstance& Instance)
 {
+	FRotator controlRot = GetControlRotation();
+	controlRot.Pitch = 0.0f;
+	controlRot.Roll = 0.0f;
+	
 	//This function exists in the characters!
-	AddMovementInput(GetActorForwardVector(),Instance.GetValue().Get<FVector2d>().Y);
+	//AddMovementInput(GetActorForwardVector(),Instance.GetValue().Get<FVector2d>().Y);
+	AddMovementInput(controlRot.Vector(),Instance.GetValue().Get<FVector2d>().Y);
+	
+	AddMovementInput(UKismetMathLibrary::GetRightVector(controlRot),Instance.GetValue().Get<FVector2D>().X);
 }
 
 void AJPCharacter::Look(const FInputActionInstance& Instance)
@@ -51,7 +66,24 @@ void AJPCharacter::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
+	// -- Rotation Visualization -- //
+	const float DrawScale = 100.0f;
+	const float Thickness = 5.0f;
+
+	FVector LineStart = GetActorLocation();
+	// Offset to the right of pawn
+	LineStart += GetActorRightVector() * 100.0f;
+	// Set line end in direction of the actor's forward
+	FVector ActorDirection_LineEnd = LineStart + (GetActorForwardVector() * 100.0f);
+	// Draw Actor's Direction
+	DrawDebugDirectionalArrow(GetWorld(), LineStart, ActorDirection_LineEnd, DrawScale, FColor::Yellow, false, 0.0f, 0, Thickness);
+
+	FVector ControllerDirection_LineEnd = LineStart + (GetControlRotation().Vector() * 100.0f);
+	// Draw 'Controller' Rotation ('PlayerController' that 'possessed' this character)
+	DrawDebugDirectionalArrow(GetWorld(), LineStart, ControllerDirection_LineEnd, DrawScale, FColor::Green, false, 0.0f, 0, Thickness);
 }
+
+
 
 // Called to bind functionality to input
 void AJPCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
