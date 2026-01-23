@@ -37,8 +37,13 @@ void AJPCharacter::MoveForward(const FInputActionInstance& Instance)
 
 void AJPCharacter::Look(const FInputActionInstance& Instance)
 {
+	FVector2d value = Instance.GetValue().Get<FVector2d>(); 
+	UE_LOG(LogTemp, Warning, TEXT("This is X value %f And this is Y value %f"),value.X,value.Y);
+	
+	
 	AddControllerYawInput(Instance.GetValue().Get<FVector2D>().X);
 	AddControllerPitchInput(Instance.GetValue().Get<FVector2D>().Y);
+	
 }
 
 // Called every frame
