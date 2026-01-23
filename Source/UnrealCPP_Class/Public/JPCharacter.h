@@ -3,8 +3,14 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "EnhancedInputSubsystemInterface.h"
+#include "InputAction.h"
 #include "GameFramework/Character.h"
 #include "JPCharacter.generated.h"
+
+//This is a forward declaration, we do this when we are sure that we WILL find the class during the compilation process.
+class USpringArmComponent;
+class UCameraComponent;
 
 UCLASS()
 class UNREALCPP_CLASS_API AJPCharacter : public ACharacter
@@ -16,9 +22,30 @@ public:
 	AJPCharacter();
 
 protected:
+
+	UPROPERTY(EditDefaultsOnly, Category="Actions")
+	TObjectPtr<UInputMappingContext> IMC_DefaultPlayer;
+	
+	//TArray<TSubclassOf<URogueAction>> DefaultActions;
+	
+	UPROPERTY(EditDefaultsOnly,Category="Input")
+	TObjectPtr<UInputAction> IA_Move;
+
+	UPROPERTY(EditDefaultsOnly,Category="Input")
+	TObjectPtr<UInputAction> IA_Look;
+	
+
+	UPROPERTY(VisibleAnywhere)
+	UCameraComponent* CameraComp;
+	
+	UPROPERTY(VisibleAnywhere)
+	USpringArmComponent* SpringArmComp;
+	
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
 
+	void MoveForward(const FInputActionInstance&);
+	void Look(const FInputActionInstance&);
 public:	
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
