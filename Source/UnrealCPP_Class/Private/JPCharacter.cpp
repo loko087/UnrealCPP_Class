@@ -61,6 +61,17 @@ void AJPCharacter::Look(const FInputActionInstance& Instance)
 	
 }
 
+void AJPCharacter::PrimaryAttack()
+{
+	//UE_LOG(LogTemp, Warning, TEXT("Primary Attack Invoked"));
+	FVector HandLocation = GetMesh()->GetSocketLocation("Muzzle_01");
+	FTransform SpawnTM = FTransform(GetControlRotation(),HandLocation);//GetActorLocation());
+	FActorSpawnParameters  SpawnParams;
+	SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	
+	GetWorld()->SpawnActor<AActor>(ProjectileClass,SpawnTM,SpawnParams);
+}
+
 // Called every frame
 void AJPCharacter::Tick(float DeltaTime)
 {
@@ -105,5 +116,7 @@ void AJPCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCompone
 	InputComp->BindAction(IA_Move,ETriggerEvent::Triggered,this, &AJPCharacter::MoveForward);
 	//PlayerInputComponent->BindAxis("MoveForward",this,&AJPCharacter::MoveForward);
 	InputComp->BindAction(IA_Look,ETriggerEvent::Triggered,this, &AJPCharacter::Look);
+	InputComp->BindAction(IA_PrimaryAttack,ETriggerEvent::Triggered,this,&AJPCharacter::PrimaryAttack);
+	InputComp->BindAction(IA_Jump,ETriggerEvent::Triggered,this,&AJPCharacter::Jump);
 }
 

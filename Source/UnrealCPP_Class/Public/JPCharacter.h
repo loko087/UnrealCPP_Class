@@ -17,6 +17,10 @@ class UNREALCPP_CLASS_API AJPCharacter : public ACharacter
 {
 	GENERATED_BODY()
 
+protected:
+	UPROPERTY(EditAnywhere)
+	TSubclassOf<AActor> ProjectileClass;
+
 public:
 	// Sets default values for this character's properties
 	AJPCharacter();
@@ -33,6 +37,13 @@ protected:
 
 	UPROPERTY(EditDefaultsOnly,Category="Input")
 	TObjectPtr<UInputAction> IA_Look;
+
+	UPROPERTY(EditDefaultsOnly,Category="Input")
+	TObjectPtr<UInputAction> IA_PrimaryAttack;
+
+	UPROPERTY(EditDefaultsOnly,Category="Input")
+	TObjectPtr<UInputAction> IA_Jump;
+	
 	
 
 	UPROPERTY(VisibleAnywhere)
@@ -46,6 +57,8 @@ protected:
 
 	void MoveForward(const FInputActionInstance&);
 	void Look(const FInputActionInstance&);
+	void PrimaryAttack();
+	
 public:	
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
